@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Revisional | Resolve Brasil</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #009C3B;
+    --green-light: #00b844;
+    --yellow: #FFDF00;
+    --dark: #0a0a0a;
+    --card: #141414;
+    --card2: #1a1a1a;
+    --border: #282828;
+    --text: #f0f0f0;
+    --muted: #777;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--dark); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+  .topbar { background: linear-gradient(to right, var(--green), #007a2f, var(--green)); height: 5px; }
+  .wrap { max-width: 800px; margin: 0 auto; padding: 36px 20px 80px; }
+
+  /* HEADER */
+  .header { display: flex; align-items: center; gap: 18px; margin-bottom: 40px; }
+  .logo { background: var(--yellow); width: 54px; height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo span { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: #0a0a0a; letter-spacing: 1px; }
+  .header-text h1 { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 3px; line-height: 1; color: #fff; }
+  .header-text p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .sec-label { font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--yellow); margin-bottom: 14px; }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 28px; margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:540px){ .grid2 { grid-template-columns: 1fr; } }
+
+  /* CAMPOS */
+  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.4px; margin-bottom: 7px; text-transform: uppercase; }
+  .field input, .field select { width: 100%; background: #1e1e1e; border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; outline: none; transition: border-color 0.2s; }
+  .field input:focus, .field select:focus { border-color: var(--green); }
+  .field select option { background: #1e1e1e; }
+
+  /* SLIDER */
+  .slider-row { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+  input[type=range] { -webkit-appearance: none; flex: 1; height: 4px; background: var(--border); border-radius: 2px; outline: none; border: none; padding: 0; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--yellow); cursor: pointer; box-shadow: 0 0 0 4px rgba(255,223,0,0.15); }
+  .slider-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--yellow); min-width: 60px; text-align: right; }
+  .slider-hints { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+  /* BOTÃO CALCULAR */
+  .btn-calc { width: 100%; background: var(--green); color: #fff; border: none; border-radius: 13px; padding: 19px; font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; cursor: pointer; transition: background 0.2s, transform 0.15s; margin-top: 6px; }
+  .btn-calc:hover { background: var(--green-light); }
+  .btn-calc:active { transform: scale(0.98); }
+
+  /* RESULTADO */
+  #resultado { display: none; margin-top: 28px; }
+
+  .viavel-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,156,59,0.15); border: 1px solid rgba(0,156,59,0.4); color: var(--green-light); border-radius: 20px; padding: 5px 16px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 20px; }
+  .naovantajoso-badge { display: none; align-items: center; gap: 6px; background: rgba(229,62,62,0.12); border: 1px solid rgba(229,62,62,0.4); color: #fc8181; border-radius: 20px; padding: 5px 16px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 20px; }
+
+  /* COMPARATIVO */
+  .comparativo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin-bottom: 16px; }
+  @media(max-width:500px){ .comparativo { grid-template-columns: 1fr; } }
+  .comp-card { border-radius: 16px; padding: 22px; }
+  .comp-card.antes { background: rgba(229,62,62,0.08); border: 1px solid rgba(229,62,62,0.3); }
+  .comp-card.depois { background: rgba(0,156,59,0.08); border: 1px solid rgba(0,156,59,0.4); }
+  .comp-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .comp-card.antes .comp-label { color: #fc8181; }
+  .comp-card.depois .comp-label { color: var(--green-light); }
+  .comp-val { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 1px; line-height: 1; }
+  .comp-card.antes .comp-val { color: #fc8181; }
+  .comp-card.depois .comp-val { color: #fff; }
+  .comp-desc { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .vs-icon { text-align: center; font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--muted); }
+
+  /* ECONOMIA */
+  .card-economia { background: linear-gradient(135deg, #0d1f13, #0f2a17); border: 1px solid rgba(0,156,59,0.5); border-radius: 18px; padding: 32px; margin-bottom: 16px; position: relative; overflow: hidden; }
+  .card-economia::before { content: ''; position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(0,156,59,0.12), transparent 70%); pointer-events: none; }
+  .economia-label { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--green-light); margin-bottom: 8px; }
+  .economia-valor { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 11vw, 88px); line-height: 1; color: #fff; letter-spacing: 2px; }
+  .economia-valor sup { font-size: 0.38em; color: var(--green-light); vertical-align: super; }
+  .economia-sub { font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 8px; }
+
+  /* HONORÁRIOS */
+  .card-honorarios { background: linear-gradient(135deg, #181400, #201b00); border: 1px solid rgba(255,223,0,0.3); border-radius: 18px; padding: 26px 28px; margin-bottom: 16px; }
+  .honor-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .honor-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .honor-row:first-child { padding-top: 0; }
+  .honor-desc { font-size: 14px; color: #ccc; }
+  .honor-desc small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .honor-val { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--yellow); letter-spacing: 1px; white-space: nowrap; margin-left: 16px; }
+  .ganho-row { background: rgba(0,156,59,0.08); border: 1px solid rgba(0,156,59,0.3) !important; border-radius: 12px; padding: 16px !important; margin-top: 8px; }
+
+  /* MENSAGEM */
+  .card-msg { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 28px; margin-bottom: 16px; }
+  .msg-box { background: #111; border: 1px solid #2a2a2a; border-radius: 12px; padding: 22px; font-size: 14px; line-height: 1.85; color: #ddd; white-space: pre-wrap; }
+  .btn-copy { display: flex; align-items: center; gap: 8px; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 9px 18px; font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 12px; transition: all 0.2s; }
+  .btn-copy:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  /* CTA FINAL */
+  .cta-final { background: var(--green); border-radius: 18px; padding: 32px; text-align: center; }
+  .cta-final h3 { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 2px; margin-bottom: 6px; }
+  .cta-final p { font-size: 14px; opacity: 0.85; margin-bottom: 22px; }
+  .btn-wpp { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: var(--green); border: none; border-radius: 10px; padding: 14px 28px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; transition: opacity 0.2s; }
+  .btn-wpp:hover { opacity: 0.9; }
+
+  .disclaimer { font-size: 11px; color: var(--muted); line-height: 1.6; padding: 14px 18px; border: 1px solid var(--border); border-radius: 10px; margin-top: 14px; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeUp 0.4s ease both; }
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+
+  <div class="header">
+    <div class="logo"><span>RB</span></div>
+    <div class="header-text">
+      <h1>Resolve Brasil</h1>
+      <p>Calculadora de Revisional de Financiamento Veicular</p>
+    </div>
+  </div>
+
+  <!-- DADOS -->
+  <div class="card">
+    <div class="sec-label">Dados do Financiamento</div>
+    <div class="grid2">
+      <div class="field">
+        <label>Banco Financiador</label>
+        <select id="banco">
+          <option value="">Selecione</option>
+          <option value="Santander">Santander</option>
+          <option value="Bradesco">Bradesco</option>
+          <option value="Itaú">Itaú</option>
+          <option value="Banco do Brasil">Banco do Brasil</option>
+          <option value="Caixa Econômica">Caixa Econômica</option>
+          <option value="BMG">BMG</option>
+          <option value="Banco PAN">Banco PAN</option>
+          <option value="Votorantim (BV)">Votorantim (BV)</option>
+          <option value="Safra">Safra</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Valor da Parcela Atual (R$)</label>
+        <input type="number" id="valorParcela" placeholder="Ex: 1.125,24" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>Saldo Devedor Atual (R$)</label>
+        <input type="number" id="saldoDevedor" placeholder="Ex: 11.023,86" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>Parcelas Restantes</label>
+        <input type="number" id="parcelasRest" placeholder="Ex: 11" min="1" max="96">
+      </div>
+      <div class="field">
+        <label>Situação do Contrato</label>
+        <select id="situacao">
+          <option value="em_dia">Em dia</option>
+          <option value="atraso_leve">Atraso 1 a 3 meses</option>
+          <option value="atraso_grave">Atraso 4 a 6 meses</option>
+          <option value="busca_apreensao">Busca e Apreensão / +6 meses</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Desconto na Quitação: <span id="pctLabel" style="color:var(--yellow)">90%</span></label>
+        <div class="slider-row">
+          <input type="range" id="percentual" min="30" max="90" value="90" step="5">
+        </div>
+        <div class="slider-hints"><span>30%</span><span>90%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-calc" onclick="calcular()">CALCULAR VANTAGEM DO CLIENTE</button>
+
+  <!-- RESULTADO -->
+  <div id="resultado">
+
+    <div class="viavel-badge fade-in" id="badge-ok">✓ CASO VIÁVEL — VANTAGEM CONFIRMADA</div>
+    <div class="naovantajoso-badge fade-in" id="badge-nao">⚠ ATENÇÃO — VERIFIQUE OS VALORES</div>
+
+    <!-- COMPARATIVO -->
+    <div class="comparativo fade-in">
+      <div class="comp-card antes">
+        <div class="comp-label">❌ Sem a Revisional</div>
+        <div class="comp-val" id="res-total-sem">—</div>
+        <div class="comp-desc" id="res-total-desc">Total que pagaria ao banco</div>
+      </div>
+      <div class="vs-icon">VS</div>
+      <div class="comp-card depois">
+        <div class="comp-label">✅ Com a Revisional</div>
+        <div class="comp-val" id="res-quitacao">—</div>
+        <div class="comp-desc" id="res-quit-desc">Valor de quitação — dívida encerrada</div>
+      </div>
+    </div>
+
+    <!-- ECONOMIA -->
+    <div class="card-economia fade-in">
+      <div class="economia-label">💰 Economia Total da Revisional</div>
+      <div class="economia-valor"><sup>R$</sup> <span id="res-economia">0</span></div>
+      <div class="economia-sub" id="res-economia-sub"></div>
+    </div>
+
+    <!-- CUSTOS E GANHO -->
+    <div class="card-honorarios fade-in">
+      <div class="sec-label" style="margin-bottom:16px;">Custos e Ganho Real do Cliente</div>
+
+      <div class="honor-row">
+        <div class="honor-desc">
+          Valor de Quitação (pago ao banco)
+          <small id="res-pct-label">—</small>
+        </div>
+        <div class="honor-val" id="res-quit2">—</div>
+      </div>
+
+      <div class="honor-row">
+        <div class="honor-desc">
+          Entrada — 2 parcelas do financiamento
+          <small>Cobradas no início do processo</small>
+        </div>
+        <div class="honor-val" id="res-entrada">—</div>
+      </div>
+
+      <div class="honor-row">
+        <div class="honor-desc">
+          Honorário Resolve Brasil — 10% da economia
+          <small>Cobrado somente no final do processo</small>
+        </div>
+        <div class="honor-val" id="res-honorario">—</div>
+      </div>
+
+      <div class="honor-row ganho-row">
+        <div class="honor-desc" style="color:#fff;font-size:15px;font-weight:600;">
+          🏆 Ganho Líquido do Cliente
+          <small style="font-weight:400;color:var(--muted);">Economia real após todos os custos</small>
+        </div>
+        <div class="honor-val" style="font-size:30px;color:#fff;" id="res-ganho">—</div>
+      </div>
+    </div>
+
+    <!-- MENSAGEM -->
+    <div class="card-msg fade-in">
+      <div class="sec-label">Mensagem para Enviar ao Cliente</div>
+      <div class="msg-box" id="msg-cliente"></div>
+      <button class="btn-copy" onclick="copiarMsg()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copiar mensagem
+      </button>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-final fade-in">
+      <h3>Pronto para fechar?</h3>
+      <p>Nossa equipe analisa seu contrato gratuitamente e sem compromisso.</p>
+      <a class="btn-wpp" href="https://wa.me/5582999999999" target="_blank">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.522 5.852L.057 23.48a.75.75 0 00.923.923l5.628-1.465A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.712 9.712 0 01-4.953-1.357l-.355-.211-3.68.957.975-3.56-.231-.366A9.712 9.712 0 012.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/></svg>
+        Falar com Especialista
+      </a>
+    </div>
+
+    <div class="disclaimer">
+      ⚠️ Valores <strong>estimativos</strong>. O percentual real de desconto depende da análise jurídica individualizada do contrato. A Resolve Brasil realiza avaliação gratuita antes de qualquer compromisso financeiro.
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.getElementById('percentual').addEventListener('input', function() {
+    document.getElementById('pctLabel').textContent = this.value + '%';
+  });
+
+  function fmt(v) {
+    return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calcular() {
+    const saldo     = parseFloat(document.getElementById('saldoDevedor').value) || 0;
+    const parcela   = parseFloat(document.getElementById('valorParcela').value) || 0;
+    const parcRest  = parseInt(document.getElementById('parcelasRest').value)   || 0;
+    const pct       = parseInt(document.getElementById('percentual').value);
+    const situacao  = document.getElementById('situacao').value;
+    const bancoSel  = document.getElementById('banco');
+    const banco     = (bancoSel.value && bancoSel.value !== 'Outro') ? bancoSel.value : 'seu banco';
+
+    if (!saldo || !parcela || !parcRest) {
+      alert('Preencha todos os campos para continuar.');
+      return;
+    }
+
+    const totalSemRevisional = parcela * parcRest;
+    const quitacao           = saldo * (1 - pct / 100);
+    const economia           = totalSemRevisional - quitacao;
+    const entrada            = parcela * 2;
+    const honorario          = economia * 0.10;
+    const ganho              = economia - entrada - honorario;
+    const vantajoso          = ganho > 0;
+
+    // Preencher tela
+    document.getElementById('res-total-sem').textContent  = 'R$ ' + fmt(totalSemRevisional);
+    document.getElementById('res-total-desc').textContent = `${parcRest}x de R$ ${fmt(parcela)}`;
+    document.getElementById('res-quitacao').textContent   = 'R$ ' + fmt(quitacao);
+    document.getElementById('res-quit-desc').textContent  = `até ${pct}% de desconto — dívida encerrada`;
+    document.getElementById('res-economia').textContent   = fmt(economia);
+    document.getElementById('res-economia-sub').textContent = `Diferença entre o total das parcelas (R$ ${fmt(totalSemRevisional)}) e a quitação (R$ ${fmt(quitacao)})`;
+    document.getElementById('res-pct-label').textContent  = `até ${pct}% de desconto sobre o saldo devedor`;
+    document.getElementById('res-quit2').textContent      = 'R$ ' + fmt(quitacao);
+    document.getElementById('res-entrada').textContent    = 'R$ ' + fmt(entrada);
+    document.getElementById('res-honorario').textContent  = 'R$ ' + fmt(honorario);
+    document.getElementById('res-ganho').textContent      = 'R$ ' + fmt(Math.abs(ganho));
+
+    document.getElementById('badge-ok').style.display  = vantajoso ? 'inline-flex' : 'none';
+    document.getElementById('badge-nao').style.display = !vantajoso ? 'inline-flex' : 'none';
+
+    let sitTexto = '';
+    if (situacao === 'em_dia')          sitTexto = 'com o contrato em dia';
+    else if (situacao === 'atraso_leve') sitTexto = 'com parcelas em atraso';
+    else if (situacao === 'atraso_grave') sitTexto = 'com atraso grave no financiamento';
+    else                                sitTexto = 'com processo de busca e apreensão';
+
+    const msg =
+`Olá! Analisamos o seu financiamento ${sitTexto} com o ${banco} e temos uma ótima notícia. 🎉
+
+Ao invés de continuar pagando *${parcRest} parcelas de R$ ${fmt(parcela)}* (total de R$ ${fmt(totalSemRevisional)}), conseguimos quitar sua dívida com *até ${pct}% de desconto*.
+
+Veja o que muda pra você:
+
+❌ *Sem a revisional:* você ainda paga R$ ${fmt(totalSemRevisional)} ao banco
+✅ *Com a revisional:* você quita por apenas R$ ${fmt(quitacao)} — e encerra a dívida
+
+💰 *Economia total:* R$ ${fmt(economia)}
+🏆 *Seu ganho líquido:* R$ ${fmt(ganho)}
+
+Sobre os custos com a Resolve Brasil:
+• Entrada: 2 parcelas = R$ ${fmt(entrada)} (paga no início)
+• Honorário: R$ ${fmt(honorario)} — cobrado *somente no final do processo*
+
+Você investe *R$ ${fmt(entrada)} agora*, quita sua dívida por R$ ${fmt(quitacao)} e economiza *R$ ${fmt(ganho)}* no total.
+
+A Resolve Brasil cuida de todo o processo jurídico. Quer dar início? 👇`;
+
+    document.getElementById('msg-cliente').textContent = msg;
+
+    const res = document.getElementById('resultado');
+    res.style.display = 'block';
+    setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+
+  function copiarMsg() {
+    const txt = document.getElementById('msg-cliente').textContent;
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.querySelector('.btn-copy');
+      btn.textContent = '✓ Copiado!';
+      setTimeout(() => {
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copiar mensagem`;
+      }, 2000);
+    });
+  }
+
+  // Pré-preencher com dados do Abraão
+  window.addEventListener('load', () => {
+    document.getElementById('banco').value        = 'Santander';
+    document.getElementById('valorParcela').value = '1125.24';
+    document.getElementById('saldoDevedor').value = '11023.86';
+    document.getElementById('parcelasRest').value = '11';
+  });
+</script>
+</body>
+</html>
